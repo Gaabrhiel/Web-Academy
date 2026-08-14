@@ -1,0 +1,83 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    height: 100%;
+    font-family: 'Times New Roman', Times, serif;
+    color: white;
+    overflow: hidden;
+}
+
+.background {
+    background-image: url('https://wamu.org/wp-content/uploads/2022/07/southern-ring-nebula-2-_wide-9283c34784cbd4055638215cc1f34133a202a0b6-1500x844.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 6%;
+}
+
+.background::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+/* Caixa de texto */
+.content-box {
+    position: relative;
+    z-index: 2;
+    background-color: rgba(0, 0, 0, 0.85);
+    border: 15px solid #ff9036;
+    border-radius: 40px;
+    padding: 60px 20px;
+    max-width: 440px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+}
+
+h1 {
+    font-size: 3.00rem;
+    margin-bottom: 30px;
+    font-weight: bold;
+    text-align:center;
+}
+
+p {
+    font-size: 2.00rem;
+    line-height: 1.5;
+    text-align:center;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .background {
+        padding-left: 0;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .content-box {
+        max-width: 100%;
+        padding: 40px 25px;
+        border-width: 7px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    p {
+        font-size: 1.1rem;
+    }
+}

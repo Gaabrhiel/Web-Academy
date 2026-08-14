@@ -1,0 +1,33 @@
+/* Configuração Geral */
+div {
+    display: inline-block;
+    height: 150px;
+    vertical-align: top;
+}
+
+.blue {
+    width: 100px;
+    background-color: blue;
+    height: 250px; 
+}
+
+.yellow {
+    width: 100px;
+    background-color: yellow;
+    position: relative;
+}
+
+.red {
+    width: 100px;
+    background-color: red;
+    position: relative;
+}
+
+.green {
+    width: 200px;
+    background-color: green;
+    height: 100px;
+    position: relative;
+    top: 150px; 
+    left: -204px; 
+}
