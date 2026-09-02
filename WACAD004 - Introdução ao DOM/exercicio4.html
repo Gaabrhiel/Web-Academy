@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+</head>
+<body>
+    <div id="app-tarefas">
+        <h3>Minhas Tarefas</h3>
+
+        <input type="text" id="input-nova-tarefa" placeholder="Digite uma tarefa...">
+
+        <button id="btn-adicionar">Adicionar Tarefa</button>
+        <button id="btn-remover">Remover Tarefa</button>
+
+        <ul id="lista-tarefas">
+            <li>Revisar código da aula passada</li>
+        </ul>
+    </div>
+
+    <script>
+        const inputTarefa = document.getElementById("input-nova-tarefa");
+        const botaoAdicionar = document.getElementById("btn-adicionar");
+        const botaoRemover = document.getElementById("btn-remover");
+        const listaTarefas = document.getElementById("lista-tarefas");
+
+        botaoAdicionar.addEventListener("click", function () {
+
+            const textoTarefa = inputTarefa.value;
+
+            if (textoTarefa.trim() === "") {
+                return;
+            }
+
+            const novaTarefa = document.createElement("li");
+
+            novaTarefa.innerText = textoTarefa;
+
+            listaTarefas.appendChild(novaTarefa);
+
+            inputTarefa.value = "";
+        });
+
+        botaoRemover.addEventListener("click", function () {
+
+            const ultimaTarefa = listaTarefas.lastElementChild;
+
+            if (ultimaTarefa) {
+                ultimaTarefa.remove();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lista de Tarefas</title>
+  </head>
+  <body>
+    <div id="organizador">
+      <h3>Tarefas Pendentes:</h3>
+      <ul id="lista-pendentes">
+        <li id="tarefa-carro">Lavar o carro</li>
+        <li id="tarefa-js">Estudar JavaScript</li>
+        <li id="tarefa-livro">Ler livro</li>
+        <li id="tarefa-roupas">Dobrar as roupas</li>
+      </ul>
+
+      <h3>Tarefas Concluídas:</h3>
+      <ul id="lista-concluidas">
+        <li>Fazer compras</li>
+      </ul>
+    </div>
+
+    <script>
+      const tarefaCarro = document.getElementById("tarefa-carro");
+      tarefaCarro.remove();
+    
+      const tarefaJS = document.getElementById("tarefa-js");
+      const listaConcluidas = document.getElementById("lista-concluidas");
+      listaConcluidas.appendChild(tarefaJS);
+    
+      const novaTarefa = document.createElement("li");
+      novaTarefa.textContent = "Fazer exercícios";
+    
+      const listaPendentes = document.getElementById("lista-pendentes");
+      const tarefaLivro = document.getElementById("tarefa-livro");
+    
+      listaPendentes.insertBefore(novaTarefa, tarefaLivro.nextSibling);
+      
+      tarefaLivro.textContent = "[URGENTE] " + tarefaLivro.textContent;
+    </script>
+  </body>
+</html>
