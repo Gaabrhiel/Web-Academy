@@ -1,7 +1,10 @@
 const http = require('http');
 const fs = require('fs');
+const dotenv = require("dotenv")
 
 const path = process.argv[2] ?? 'files';
+dotenv.config({ quiet: true });
+const PORT = process.env.PORT ?? 6666;
 
 const server = http.createServer((req, res) => {
     fs.readdir(path, (err, files) => {
@@ -23,4 +26,6 @@ const server = http.createServer((req, res) => {
     });
 });
 
-server.listen(7777);
+server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}.`);
+});
