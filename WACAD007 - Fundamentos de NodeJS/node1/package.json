@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
    "start": "npx nodemon --watch src --ext \"js,ts,json\" --exec \"node src/index.js\""
+  
   },
   "keywords": [],
   "author": "",
