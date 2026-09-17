@@ -1,9 +1,10 @@
 const http = require('http');
 const fs = require('fs');
-const dotenv = require("dotenv")
+const dotenv = require('dotenv');
+
+dotenv.config({ path: `.env.${process.env.NODE_ENV}` });
 
 const path = process.argv[2] ?? 'files';
-dotenv.config({ quiet: true });
 const PORT = process.env.PORT ?? 6668;
 
 const server = http.createServer((req, res) => {
