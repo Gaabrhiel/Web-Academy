@@ -4,7 +4,7 @@ const dotenv = require("dotenv")
 
 const path = process.argv[2] ?? 'files';
 dotenv.config({ quiet: true });
-const PORT = process.env.PORT ?? 6666;
+const PORT = process.env.PORT ?? 6668;
 
 const server = http.createServer((req, res) => {
     fs.readdir(path, (err, files) => {
