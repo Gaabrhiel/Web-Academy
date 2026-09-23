@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Turma de Educação Física</title>
+</head>
+
+<body>
+
+  <h1>Sistema da Turma de Educação Física</h1>
+
+  <section>
+    <h2>Informações da Turma</h2>
+
+    <p>
+      <strong>ID:</strong> 1
+    </p>
+
+    <p>
+      <strong>Nome:</strong> Educação Física 2026
+    </p>
+  </section>
+
+  <section class="form">
+    <h2>Adicionar Aluno</h2>
+
+    <input
+      id="nome"
+      type="text"
+      placeholder="Nome completo"
+    />
+
+    <input
+      id="idade"
+      type="number"
+      placeholder="Idade"
+    />
+
+    <input
+      id="altura"
+      type="number"
+      step="0.01"
+      placeholder="Altura (m)"
+    />
+
+    <input
+      id="peso"
+      type="number"
+      step="0.01"
+      placeholder="Peso (kg)"
+    />
+
+    <button id="btnAdicionar">
+      Adicionar Aluno
+    </button>
+  </section>
+
+  <section class="stats">
+    <h2>Estatísticas da Turma</h2>
+
+    <p>
+      Total de alunos:
+      <strong id="numAlunos">0</strong>
+    </p>
+
+    <p>
+      Média de idade:
+      <strong id="mediaIdade">0</strong>
+    </p>
+
+    <p>
+      Média de altura:
+      <strong id="mediaAltura">0</strong>
+    </p>
+
+    <p>
+      Média de peso:
+      <strong id="mediaPeso">0</strong>
+    </p>
+  </section>
+
+  <section class="table">
+    <h2>Lista de Alunos</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome Completo</th>
+          <th>Idade</th>
+          <th>Altura</th>
+          <th>Peso</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+
+      <tbody id="tabelaAlunos">
+        
+      </tbody>
+    </table>
+  </section>
+
+  <script type="module" src="/src/main.ts"></script>
+
+</body>
+</html>

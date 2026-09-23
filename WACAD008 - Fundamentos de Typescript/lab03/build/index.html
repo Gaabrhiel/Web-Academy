@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Central de Produtos Controle de Compras</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    body {
+      background-color: #f0f2f5;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+
+    .card {
+      border-radius: 14px;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .10) !important;
+    }
+
+    .stat-box {
+      background: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    }
+
+    .stat-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-text {
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #6c757d;
+      margin-top: 4px;
+    }
+
+    .carrinho-box {
+      position: sticky;
+      top: 20px;
+    }
+
+    .produto-carrinho {
+      border-bottom: 1px solid #e9ecef;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .produto-carrinho:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-5">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="bi bi-cart4 me-2"></i>
+        Central de Produtos Controle de Compras
+      </a>
+    </div>
+  </nav>
+
+  <main class="container mb-5">
+    <div class="mb-4">
+      <h2 class="mb-1">Carrinho de compras</h2>
+    </div>
+
+    <div class="row g-4">
+      <section class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h5 class="fw-bold mb-3" id="titulo-formulario">
+              <i class="bi bi-box-seam me-1"></i>
+              Dados do produto
+            </h5>
+
+            <input type="hidden" id="campo-id">
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="campo-tipo" class="form-label fw-semibold">Tipo do produto</label>
+                <select id="campo-tipo" class="form-select" onchange="atualizarCamposProduto()">
+                  <option value="tv">TV</option>
+                  <option value="celular">Celular</option>
+                  <option value="bicicleta">Bicicleta</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="campo-modelo" class="form-label fw-semibold">Modelo</label>
+                <input type="text" id="campo-modelo" class="form-control" placeholder="Ex: Smart TV X200">
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="campo-fabricante" class="form-label fw-semibold">Fabricante</label>
+                <input type="text" id="campo-fabricante" class="form-control" placeholder="Ex: Samsung">
+              </div>
+
+              <div class="col-12">
+                <label for="campo-valor" class="form-label fw-semibold">Valor</label>
+                <input type="number" id="campo-valor" class="form-control" min="0" step="0.01" placeholder="Ex: 2500">
+              </div>
+
+              <div class="col-12 col-md-6" id="grupo-resolucao">
+                <label for="campo-resolucao" class="form-label fw-semibold">Resolução</label>
+                <input type="text" id="campo-resolucao" class="form-control" placeholder="Ex: 4K">
+              </div>
+
+              <div class="col-12 col-md-6" id="grupo-polegadas">
+                <label for="campo-polegadas" class="form-label fw-semibold">Tamanho em polegadas</label>
+                <input type="number" id="campo-polegadas" class="form-control" min="1" step="1" placeholder="Ex: 55">
+              </div>
+
+              <div class="col-12 d-none" id="grupo-memoria">
+                <label for="campo-memoria" class="form-label fw-semibold">Memória</label>
+                <input type="text" id="campo-memoria" class="form-control" placeholder="Ex: 128 GB">
+              </div>
+
+              <div class="col-12 d-none" id="grupo-aro">
+                <label for="campo-aro" class="form-label fw-semibold">Tamanho do aro</label>
+                <input type="number" id="campo-aro" class="form-control" min="1" step="1" placeholder="Ex: 29">
+              </div>
+
+              <div class="col-12 d-flex flex-column flex-sm-row gap-2 mt-3">
+                <button class="btn btn-primary fw-bold" id="botao-salvar" onclick="salvarProduto()">
+                  <i class="bi bi-cart-plus me-1"></i>
+                  Adicionar ao carrinho
+                </button>
+
+                <button class="btn btn-outline-secondary" onclick="limparFormulario()">
+                  Limpar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="col-12 col-lg-5">
+        <div class="carrinho-box">
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <div class="stat-box">
+                <div class="stat-num text-primary" id="stat-total-produtos">0</div>
+                <div class="stat-text">Produtos</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="stat-box">
+                <div class="stat-num text-success" id="stat-valor-total">R$ 0,00</div>
+                <div class="stat-text">Total</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="stat-box">
+                <div class="stat-num text-warning" id="stat-maior-valor">R$ 0,00</div>
+                <div class="stat-text">Maior valor</div>
+              </div>
+            </div>
+
+            <div class="col-6">
+              <div class="stat-box">
+                <div class="stat-num text-danger" id="stat-media">R$ 0,00</div>
+                <div class="stat-text">Média</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">
+                  <i class="bi bi-bag-check me-1"></i>
+                  Carrinho
+                </h5>
+
+                <button class="btn btn-sm btn-outline-danger" onclick="limparCarrinho()">
+                  Limpar carrinho
+                </button>
+              </div>
+
+              <div id="lista-produtos"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="./js/produto.js" defer></script>
+  <script src="./js/tv.js" defer></script>
+  <script src="./js/celular.js" defer></script>
+  <script src="./js/bicicleta.js" defer></script>
+  <script src="./js/carrinho.js" defer></script>
+  <script src="./js/tela.js" defer></script>
+  <script src="./js/formulario.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</body>
+</html>
