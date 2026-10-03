@@ -3,7 +3,6 @@ import type { Request, Response } from 'express';
 export function hb1(req: Request, res: Response) {
   res.render('main/hb1', {
     mensagem: 'Olá, você está aprendendo Express + HBS!',
-    layout: false,
   });
 }
 
@@ -12,7 +11,6 @@ export function hb2(req: Request, res: Response) {
     poweredByNodejs: true,
     name: 'Express',
     type: 'Framework',
-    layout: false,
   });
 }
 
@@ -26,7 +24,6 @@ export function hb3(req: Request, res: Response) {
 
   res.render('main/hb3', {
     profes,
-    layout: false,
   });
 }
 
@@ -71,6 +68,5 @@ export function hb4(req: Request, res: Response) {
 
   res.render('main/hb4', {
     technologies,
-    layout: false,
   });
 }

@@ -16,6 +16,7 @@ app.engine(
     helpers: {
       listTechnologies,
     },
+    defaultLayout: 'main',
   }),
 );
 
