@@ -1,19 +1,17 @@
-import express, { type Request, type Response } from 'express';
+import express from 'express';
 import 'dotenv/config';
 import validateEnv from './utils/validateEnv.js';
 import logger from './middlewares/logger.js';
+import routes from './routes/index.js';
 
 validateEnv();
 
 const app = express();
 
 app.use(logger('simples'));
+app.use(routes);
 
 const PORT = Number(process.env.PORT);
-
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello world!');
-});
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}.`);
