@@ -1,0 +1,15 @@
+<html lang='pt-BR'>
+  <head>
+    <meta charset='UTF-8' />
+    <title>Handlebars - HB3</title>
+  </head>
+  <body>
+    <h1>Alguns professores do Icomp/UFAM</h1>
+
+    <ul>
+      {{#each profes}}
+        <li>{{nome}} - sala {{sala}}</li>
+      {{/each}}
+    </ul>
+  </body>
+</html>

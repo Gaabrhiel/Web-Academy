@@ -1,5 +1,6 @@
 import express from 'express';
 import 'dotenv/config';
+import { engine } from 'express-handlebars';
 import validateEnv from './utils/validateEnv.js';
 import logger from './middlewares/logger.js';
 import routes from './routes/index.js';
@@ -7,6 +8,10 @@ import routes from './routes/index.js';
 validateEnv();
 
 const app = express();
+
+app.engine('handlebars', engine());
+app.set('view engine', 'handlebars');
+app.set('views', './src/views');
 
 app.use(logger('simples'));
 app.use(routes);
