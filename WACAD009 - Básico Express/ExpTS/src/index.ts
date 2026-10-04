@@ -26,6 +26,9 @@ app.set('view engine', 'handlebars');
 app.set('views', './src/views');
 
 app.use(logger('simples'));
+
+app.use(express.urlencoded({ extended: false }));
+
 app.use(routes);
 
 const PORT = Number(process.env.PORT);

@@ -1,0 +1,52 @@
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-info text-white">
+        <h3 class="card-title mb-0">Detalhes do Produto #{{produto.id}}</h3>
+      </div>
+
+      <div class="card-body">
+        <p class="card-text">
+          <strong>Nome:</strong> {{produto.nome}}
+        </p>
+
+        <p class="card-text">
+          <strong>Preço:</strong> R$ {{produto.preco}}
+        </p>
+
+        <p class="card-text">
+          <strong>Estoque:</strong> {{produto.estoque}} unidades
+        </p>
+      </div>
+
+      <div class="card-footer d-flex justify-content-between">
+        <a href="/product" class="btn btn-secondary">
+          Voltar para Produtos
+        </a>
+
+        <div>
+          <a
+            href="/product/update/{{produto.id}}"
+            class="btn btn-warning"
+          >
+            Editar
+          </a>
+
+          <form
+            action="/product/{{produto.id}}"
+            method="POST"
+            class="d-inline"
+          >
+            <button
+              type="submit"
+              class="btn btn-danger"
+              onclick="return confirm('Deseja excluir este item?')"
+            >
+              Excluir
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
