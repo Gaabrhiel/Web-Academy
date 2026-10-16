@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id_cliente      Int        @id @default(autoincrement())
+  nome_completo   String     @db.VarChar(150)
+  cpf             String     @unique @db.Char(11)
+  celular         String     @db.VarChar(20)
+  email           String     @unique @db.VarChar(150)
+  data_nascimento DateTime   @db.Date
+  enderecos       Endereco[]
+  compras         Compra[]
+
+  @@map("cliente")
+}
+
+model Endereco {
+  id_endereco Int      @id @default(autoincrement())
+  id_cliente  Int
+  logradouro  String   @db.VarChar(150)
+  numero      String   @db.VarChar(10)
+  complemento String?  @db.VarChar(100)
+  bairro      String   @db.VarChar(80)
+  cidade      String   @db.VarChar(80)
+  uf          String   @db.Char(2)
+  cep         String   @db.Char(8)
+  cliente     Cliente  @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
+  compras     Compra[] @relation("EnderecoEntrega")
+
+  @@unique([id_endereco, id_cliente])
+  @@map("endereco")
+}
+
+model Categoria {
+  id_categoria  Int            @id @default(autoincrement())
+  nome          String         @db.VarChar(100)
+  subcategorias Subcategoria[]
+
+  @@map("categoria")
+}
+
+model Subcategoria {
+  id_subcategoria Int       @id @default(autoincrement())
+  id_categoria    Int
+  nome            String    @db.VarChar(100)
+  categoria       Categoria @relation(fields: [id_categoria], references: [id_categoria], onDelete: Restrict)
+  produtos        Produto[]
+
+  @@map("subcategoria")
+}
+
+model Fabricante {
+  id_fabricante Int       @id @default(autoincrement())
+  nome          String    @db.VarChar(150)
+  produtos      Produto[]
+
+  @@map("fabricante")
+}
+
+model Produto {
+  id_produto      Int           @id @default(autoincrement())
+  id_subcategoria Int
+  id_fabricante   Int
+  modelo          String        @db.VarChar(100)
+  preco_base      Decimal       @db.Decimal(10, 2)
+  qtd_disponivel  Int
+  subcategoria    Subcategoria  @relation(fields: [id_subcategoria], references: [id_subcategoria], onDelete: Restrict)
+  fabricante      Fabricante    @relation(fields: [id_fabricante], references: [id_fabricante], onDelete: Restrict)
+  numeros_serie   NumeroSerie[]
+  itens_compra    ItemCompra[]
+
+  @@map("produto")
+}
+
+model NumeroSerie {
+  id_numero_serie Int     @id @default(autoincrement())
+  id_produto      Int
+  numero_serie    String  @unique @db.VarChar(100)
+  produto         Produto @relation(fields: [id_produto], references: [id_produto], onDelete: Restrict)
+
+  @@map("numero_serie")
+}
+
+model FormaPagamento {
+  id_forma_pagamento Int      @id @default(autoincrement()) @db.TinyInt
+  descricao          String   @db.VarChar(40)
+  compras            Compra[]
+
+  @@map("forma_pagamento")
+}
+
+model Compra {
+  id_compra           Int            @id @default(autoincrement())
+  id_cliente          Int
+  id_endereco_entrega Int
+  id_forma_pagamento  Int            @db.TinyInt
+  data_hora           DateTime       @default(now()) @db.DateTime(0)
+  desconto            Decimal?       @db.Decimal(10, 2)
+  valor_total         Decimal        @db.Decimal(10, 2)
+  cliente             Cliente        @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
+  endereco_entrega    Endereco       @relation("EnderecoEntrega", fields: [id_endereco_entrega, id_cliente], references: [id_endereco, id_cliente], onDelete: Restrict)
+  forma_pagamento     FormaPagamento @relation(fields: [id_forma_pagamento], references: [id_forma_pagamento], onDelete: Restrict)
+  itens               ItemCompra[]
+
+  @@map("compra")
+}
+
+model ItemCompra {
+  id_compra      Int
+  id_produto     Int
+  quantidade     Int
+  preco_unitario Decimal @db.Decimal(10, 2)
+  compra         Compra  @relation(fields: [id_compra], references: [id_compra], onDelete: Cascade)
+  produto        Produto @relation(fields: [id_produto], references: [id_produto], onDelete: Restrict)
+
+  @@id([id_compra, id_produto])
+  @@map("item_compra")
+}
