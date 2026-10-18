@@ -1,0 +1,25 @@
+info:
+  name: Cadastrar Produto
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/products
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Notebook Dell",
+        "description": "Notebook com 16GB de RAM e SSD de 512GB",
+        "price": 3500,
+        "quantity": 10
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

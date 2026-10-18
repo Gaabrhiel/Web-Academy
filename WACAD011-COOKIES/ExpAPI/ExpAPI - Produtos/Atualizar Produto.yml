@@ -1,0 +1,25 @@
+info:
+  name: Atualizar Produto
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/products/1
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Notebook Dell Inspiron",
+        "description": "Notebook com 16GB de RAM e SSD de 1TB",
+        "price": 3999.90,
+        "quantity": 8
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
