@@ -10,10 +10,10 @@ http:
     type: json
     data: |-
       {
-        "name": "Notebook Dell",
-        "description": "Notebook com 16GB de RAM e SSD de 512GB",
-        "price": 3500,
-        "quantity": 10
+        "name": "Mouse Logitech",
+        "description": "Mouse sem fio USB",
+        "price": 129.90,
+        "quantity": 15
       }
   auth: inherit
 

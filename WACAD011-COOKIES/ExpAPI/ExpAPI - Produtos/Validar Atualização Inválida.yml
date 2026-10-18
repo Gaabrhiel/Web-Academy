@@ -1,0 +1,24 @@
+info:
+  name: Validar Atualização Inválida
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: http://localhost:3000/products/1
+  body:
+    type: json
+    data: |-
+      {
+        "name": "A",
+        "price": -500,
+        "quantity": -3
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
