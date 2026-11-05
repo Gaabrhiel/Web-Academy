@@ -3,6 +3,7 @@ import express, { Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
 import { prisma } from "./prisma";
 import { messages, Language } from "./locales/messages";
+import userRoutes from "./resources/user/user.routes";
 import {
   createProductSchema,
   updateProductSchema,
@@ -62,6 +63,9 @@ app.get("/language/change", (req: Request, res: Response) => {
     idioma: lang
   });
 });
+
+// USER - Rotas de usuários (Lab 02)
+app.use("/users", userRoutes);
 
 // INDEX - Listar todos os produtos
 app.get("/products", async (req: Request, res: Response) => {
@@ -261,4 +265,3 @@ app.get("/", (req: Request, res: Response) => {
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
 });
-

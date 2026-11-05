@@ -1,0 +1,23 @@
+info:
+  name: Update User
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:3000/users/4
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Cliente Bruno Atualizado",
+        "email": "cliente.atualizado.bruno@example.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
