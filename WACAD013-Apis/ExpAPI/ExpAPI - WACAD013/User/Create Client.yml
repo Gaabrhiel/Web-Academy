@@ -5,13 +5,13 @@ info:
 
 http:
   method: POST
-  url: http://localhost:3000/users
+  url: http://127.0.0.1:3000/users
   body:
     type: json
     data: |-
       {
-        "name": "Cliente Bruno",
-        "email": "cliente.bruno@example.com",
+        "name": "Cliente Teste",
+        "email": "cliente.teste@example.com",
         "password": "cliente123",
         "userTypeId": 2
       }

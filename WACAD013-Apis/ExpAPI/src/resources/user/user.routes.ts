@@ -2,6 +2,8 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { prisma } from "../../prisma";
+import { isAuth } from "../../middlewares/isAuth";
+import { isAdmin } from "../../middlewares/isAdmin";
 import {
   createUserSchema,
   updateUserSchema,
@@ -26,7 +28,7 @@ const userSelect = {
   updatedAt: true
 } as const;
 
-// CREATE - Cadastrar usuário
+// CREATE - Cadastrar cliente
 router.post("/", async (req, res) => {
   try {
     const { error, value } = createUserSchema.validate(req.body, {
@@ -43,6 +45,25 @@ router.post("/", async (req, res) => {
 
     const { name, email, password, userTypeId } = value;
 
+    // Cadastro público permite somente CLIENT
+    const clientType = await prisma.userType.findFirst({
+      where: { name: "CLIENT" }
+    });
+
+    if (!clientType) {
+      res.status(500).json({
+        mensagem: "Tipo CLIENT não configurado."
+      });
+      return;
+    }
+
+    if (userTypeId !== clientType.id) {
+      res.status(403).json({
+        mensagem: "Cadastro público permitido apenas para clientes."
+      });
+      return;
+    }
+
     const existingUser = await prisma.user.findUnique({
       where: { email }
     });
@@ -54,17 +75,6 @@ router.post("/", async (req, res) => {
       return;
     }
 
-    const userType = await prisma.userType.findUnique({
-      where: { id: userTypeId }
-    });
-
-    if (!userType) {
-      res.status(400).json({
-        mensagem: "Tipo de usuário inválido."
-      });
-      return;
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
@@ -72,7 +82,7 @@ router.post("/", async (req, res) => {
         name,
         email,
         password: hashedPassword,
-        userTypeId
+        userTypeId: clientType.id
       },
       select: userSelect
     });
@@ -80,11 +90,16 @@ router.post("/", async (req, res) => {
     res.status(201).json(user);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       mensagem: "Erro ao cadastrar usuário."
     });
   }
 });
+
+// LAB 03 - Proteger as demais rotas
+// Somente administradores autenticados podem continuar
+router.use(isAuth, isAdmin);
 
 // INDEX - Listar usuários
 router.get("/", async (req, res) => {
@@ -97,6 +112,7 @@ router.get("/", async (req, res) => {
     res.status(200).json(users);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       mensagem: "Erro ao listar usuários."
     });
@@ -130,6 +146,7 @@ router.get("/:id", async (req, res) => {
     res.status(200).json(user);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       mensagem: "Erro ao consultar usuário."
     });
@@ -140,6 +157,7 @@ router.get("/:id", async (req, res) => {
 router.put("/:id", async (req, res) => {
   try {
     const idValidation = userIdSchema.validate(req.params);
+
     const bodyValidation = updateUserSchema.validate(req.body, {
       abortEarly: false
     });
@@ -208,6 +226,7 @@ router.put("/:id", async (req, res) => {
     res.status(200).json(user);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       mensagem: "Erro ao atualizar usuário."
     });
@@ -246,6 +265,7 @@ router.delete("/:id", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       mensagem: "Erro ao excluir usuário."
     });

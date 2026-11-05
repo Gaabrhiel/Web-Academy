@@ -1,9 +1,13 @@
 
 import express, { Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
+import session from "express-session";
 import { prisma } from "./prisma";
 import { messages, Language } from "./locales/messages";
 import userRoutes from "./resources/user/user.routes";
+import authRoutes from "./resources/auth/auth.routes";
+import { isAuth } from "./middlewares/isAuth";
+import { isAdmin } from "./middlewares/isAdmin";
 import {
   createProductSchema,
   updateProductSchema,
@@ -15,6 +19,30 @@ const PORT = 3000;
 
 app.use(express.json());
 app.use(cookieParser());
+
+// LAB 03 - Configuração das sessões de usuários
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret || sessionSecret.length < 32) {
+  throw new Error(
+    "Configure SESSION_SECRET com pelo menos 32 caracteres."
+  );
+}
+
+app.use(
+  session({
+    name: "expapi.sid",
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: false, // Desenvolvimento local com HTTP
+      maxAge: 1000 * 60 * 60
+    }
+  })
+);
 
 // Definir idioma padrão usando cookies
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -64,10 +92,34 @@ app.get("/language/change", (req: Request, res: Response) => {
   });
 });
 
+// LAB 03 - Rotas de autenticação
+app.use("/auth", authRoutes);
+
+// LAB 03 - Testar usuário autenticado
+app.get("/auth/test", isAuth, (req: Request, res: Response) => {
+  res.status(200).json({
+    mensagem: "Acesso permitido. Usuário autenticado.",
+    userId: req.session.userId
+  });
+});
+
+// LAB 03 - Testar acesso de administrador
+app.get(
+  "/auth/admin",
+  isAuth,
+  isAdmin,
+  (req: Request, res: Response) => {
+    res.status(200).json({
+      mensagem: "Acesso permitido. Administrador autenticado.",
+      userId: req.session.userId
+    });
+  }
+);
+
 // USER - Rotas de usuários (Lab 02)
 app.use("/users", userRoutes);
 
-// INDEX - Listar todos os produtos
+// INDEX - Listar todos os produtos (público)
 app.get("/products", async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
@@ -84,8 +136,8 @@ app.get("/products", async (req: Request, res: Response) => {
   }
 });
 
-// CREATE - Cadastrar um produto
-app.post("/products", async (req: Request, res: Response) => {
+// CREATE - Cadastrar produto (somente ADMIN)
+app.post("/products", isAuth, isAdmin, async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
   try {
@@ -115,7 +167,7 @@ app.post("/products", async (req: Request, res: Response) => {
   }
 });
 
-// READ - Consultar produto pelo ID
+// READ - Consultar produto pelo ID (público)
 app.get("/products/:id", async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
@@ -151,8 +203,8 @@ app.get("/products/:id", async (req: Request, res: Response) => {
   }
 });
 
-// UPDATE - Atualizar produto
-app.put("/products/:id", async (req: Request, res: Response) => {
+// UPDATE - Atualizar produto (somente ADMIN)
+app.put("/products/:id", isAuth, isAdmin, async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
   try {
@@ -210,8 +262,8 @@ app.put("/products/:id", async (req: Request, res: Response) => {
   }
 });
 
-// DELETE - Excluir produto
-app.delete("/products/:id", async (req: Request, res: Response) => {
+// DELETE - Excluir produto (somente ADMIN)
+app.delete("/products/:id", isAuth, isAdmin, async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
   try {
@@ -220,7 +272,9 @@ app.delete("/products/:id", async (req: Request, res: Response) => {
     if (error) {
       res.status(400).json({
         mensagem: t.invalidId,
-        erros: error.details.map((detail) => detail.message)
+        erros: error.details.map(
+          (detail) => detail.message
+        )
       });
       return;
     }

@@ -5,15 +5,15 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:3000/products/1
+  url: http://127.0.0.1:3000/products/1
   body:
     type: json
     data: |-
       {
-        "name": "Notebook Dell Inspiron",
-        "description": "Notebook com 16GB de RAM e SSD de 1TB",
-        "price": 3999.90,
-        "quantity": 8
+        "name": "Mouse Logitech Atualizado",
+        "description": "Mouse sem fio USB",
+        "price": 119.90,
+        "quantity": 20
       }
   auth: inherit
 
