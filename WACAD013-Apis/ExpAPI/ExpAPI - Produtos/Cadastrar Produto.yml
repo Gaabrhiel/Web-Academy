@@ -1,0 +1,25 @@
+info:
+  name: Cadastrar Produto
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/products
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Mouse Logitech",
+        "description": "Mouse sem fio USB",
+        "price": 129.90,
+        "quantity": 15
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
