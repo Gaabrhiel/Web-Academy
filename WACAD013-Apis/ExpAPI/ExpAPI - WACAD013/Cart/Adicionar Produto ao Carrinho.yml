@@ -1,0 +1,23 @@
+info:
+  name: Adicionar Produto ao Carrinho
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://127.0.0.1:3000/cart/items
+  body:
+    type: json
+    data: |-
+      {
+        "productId": 1,
+        "quantity": 2
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

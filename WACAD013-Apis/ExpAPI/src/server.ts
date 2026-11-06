@@ -6,8 +6,10 @@ import { prisma } from "./prisma";
 import { messages, Language } from "./locales/messages";
 import userRoutes from "./resources/user/user.routes";
 import authRoutes from "./resources/auth/auth.routes";
+import cartRoutes from "./resources/cart/cart.routes";
 import { isAuth } from "./middlewares/isAuth";
 import { isAdmin } from "./middlewares/isAdmin";
+
 import {
   createProductSchema,
   updateProductSchema,
@@ -66,7 +68,7 @@ function getLanguage(req: Request): Language {
   return lang === "en-US" ? "en-US" : "pt-BR";
 }
 
-// LANGUAGE - Alterar idioma
+// LAB 01 - Alterar idioma
 app.get("/language/change", (req: Request, res: Response) => {
   const lang = req.query.lang;
 
@@ -116,10 +118,13 @@ app.get(
   }
 );
 
-// USER - Rotas de usuários (Lab 02)
+// LAB 02 - Rotas de usuários
 app.use("/users", userRoutes);
 
-// INDEX - Listar todos os produtos (público)
+// LAB 04 - Rotas do carrinho de compras
+app.use("/cart", cartRoutes);
+
+// LAB 01 - Listar todos os produtos (público)
 app.get("/products", async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
@@ -136,38 +141,43 @@ app.get("/products", async (req: Request, res: Response) => {
   }
 });
 
-// CREATE - Cadastrar produto (somente ADMIN)
-app.post("/products", isAuth, isAdmin, async (req: Request, res: Response) => {
-  const t = messages[getLanguage(req)];
+// LAB 01 - Cadastrar produto (somente ADMIN)
+app.post(
+  "/products",
+  isAuth,
+  isAdmin,
+  async (req: Request, res: Response) => {
+    const t = messages[getLanguage(req)];
 
-  try {
-    const { error, value } = createProductSchema.validate(req.body, {
-      abortEarly: false
-    });
-
-    if (error) {
-      res.status(400).json({
-        mensagem: t.invalidData,
-        erros: error.details.map((detail) => detail.message)
+    try {
+      const { error, value } = createProductSchema.validate(req.body, {
+        abortEarly: false
       });
-      return;
+
+      if (error) {
+        res.status(400).json({
+          mensagem: t.invalidData,
+          erros: error.details.map((detail) => detail.message)
+        });
+        return;
+      }
+
+      const product = await prisma.product.create({
+        data: value
+      });
+
+      res.status(201).json(product);
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        mensagem: t.createError
+      });
     }
-
-    const product = await prisma.product.create({
-      data: value
-    });
-
-    res.status(201).json(product);
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      mensagem: t.createError
-    });
   }
-});
+);
 
-// READ - Consultar produto pelo ID (público)
+// LAB 01 - Consultar produto pelo ID (público)
 app.get("/products/:id", async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
 
@@ -203,108 +213,118 @@ app.get("/products/:id", async (req: Request, res: Response) => {
   }
 });
 
-// UPDATE - Atualizar produto (somente ADMIN)
-app.put("/products/:id", isAuth, isAdmin, async (req: Request, res: Response) => {
-  const t = messages[getLanguage(req)];
+// LAB 01 - Atualizar produto (somente ADMIN)
+app.put(
+  "/products/:id",
+  isAuth,
+  isAdmin,
+  async (req: Request, res: Response) => {
+    const t = messages[getLanguage(req)];
 
-  try {
-    const idValidation = productIdSchema.validate(req.params);
+    try {
+      const idValidation = productIdSchema.validate(req.params);
 
-    if (idValidation.error) {
-      res.status(400).json({
-        mensagem: t.invalidId,
-        erros: idValidation.error.details.map(
-          (detail) => detail.message
-        )
+      if (idValidation.error) {
+        res.status(400).json({
+          mensagem: t.invalidId,
+          erros: idValidation.error.details.map(
+            (detail) => detail.message
+          )
+        });
+        return;
+      }
+
+      const bodyValidation = updateProductSchema.validate(req.body, {
+        abortEarly: false
       });
-      return;
-    }
 
-    const bodyValidation = updateProductSchema.validate(req.body, {
-      abortEarly: false
-    });
+      if (bodyValidation.error) {
+        res.status(400).json({
+          mensagem: t.invalidData,
+          erros: bodyValidation.error.details.map(
+            (detail) => detail.message
+          )
+        });
+        return;
+      }
 
-    if (bodyValidation.error) {
-      res.status(400).json({
-        mensagem: t.invalidData,
-        erros: bodyValidation.error.details.map(
-          (detail) => detail.message
-        )
+      const id = idValidation.value.id;
+
+      const existingProduct = await prisma.product.findUnique({
+        where: { id }
       });
-      return;
-    }
 
-    const id = idValidation.value.id;
+      if (!existingProduct) {
+        res.status(404).json({
+          mensagem: t.productNotFound
+        });
+        return;
+      }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { id }
-    });
-
-    if (!existingProduct) {
-      res.status(404).json({
-        mensagem: t.productNotFound
+      const product = await prisma.product.update({
+        where: { id },
+        data: bodyValidation.value
       });
-      return;
+
+      res.status(200).json(product);
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        mensagem: t.updateError
+      });
     }
-
-    const product = await prisma.product.update({
-      where: { id },
-      data: bodyValidation.value
-    });
-
-    res.status(200).json(product);
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      mensagem: t.updateError
-    });
   }
-});
+);
 
-// DELETE - Excluir produto (somente ADMIN)
-app.delete("/products/:id", isAuth, isAdmin, async (req: Request, res: Response) => {
-  const t = messages[getLanguage(req)];
+// LAB 01 - Excluir produto (somente ADMIN)
+app.delete(
+  "/products/:id",
+  isAuth,
+  isAdmin,
+  async (req: Request, res: Response) => {
+    const t = messages[getLanguage(req)];
 
-  try {
-    const { error, value } = productIdSchema.validate(req.params);
+    try {
+      const { error, value } = productIdSchema.validate(req.params);
 
-    if (error) {
-      res.status(400).json({
-        mensagem: t.invalidId,
-        erros: error.details.map(
-          (detail) => detail.message
-        )
+      if (error) {
+        res.status(400).json({
+          mensagem: t.invalidId,
+          erros: error.details.map(
+            (detail) => detail.message
+          )
+        });
+        return;
+      }
+
+      const existingProduct = await prisma.product.findUnique({
+        where: { id: value.id }
       });
-      return;
-    }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { id: value.id }
-    });
+      if (!existingProduct) {
+        res.status(404).json({
+          mensagem: t.productNotFound
+        });
+        return;
+      }
 
-    if (!existingProduct) {
-      res.status(404).json({
-        mensagem: t.productNotFound
+      await prisma.product.delete({
+        where: { id: value.id }
       });
-      return;
+
+      res.status(200).json({
+        mensagem: t.deleteSuccess
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        mensagem: t.deleteError
+      });
     }
-
-    await prisma.product.delete({
-      where: { id: value.id }
-    });
-
-    res.status(200).json({
-      mensagem: t.deleteSuccess
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      mensagem: t.deleteError
-    });
   }
-});
+);
 
 // Rota inicial
 app.get("/", (req: Request, res: Response) => {
