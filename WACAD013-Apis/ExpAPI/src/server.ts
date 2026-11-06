@@ -2,13 +2,20 @@
 import express, { Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
 import session from "express-session";
+import swaggerUi from "swagger-ui-express";
+
 import { prisma } from "./prisma";
 import { messages, Language } from "./locales/messages";
+
 import userRoutes from "./resources/user/user.routes";
 import authRoutes from "./resources/auth/auth.routes";
 import cartRoutes from "./resources/cart/cart.routes";
+
 import { isAuth } from "./middlewares/isAuth";
 import { isAdmin } from "./middlewares/isAdmin";
+
+// LAB 05 - Configuração do Swagger
+import { swaggerSpec } from "./docs/swagger";
 
 import {
   createProductSchema,
@@ -124,6 +131,13 @@ app.use("/users", userRoutes);
 // LAB 04 - Rotas do carrinho de compras
 app.use("/cart", cartRoutes);
 
+// LAB 05 - Documentação da API com Swagger
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
+
 // LAB 01 - Listar todos os produtos (público)
 app.get("/products", async (req: Request, res: Response) => {
   const t = messages[getLanguage(req)];
@@ -187,7 +201,8 @@ app.get("/products/:id", async (req: Request, res: Response) => {
     if (error) {
       res.status(400).json({
         mensagem: t.invalidId,
-        erros: error.details.map((detail) => detail.message)
+        erros: error.details.map((detail) => detail.message
+        )
       });
       return;
     }
