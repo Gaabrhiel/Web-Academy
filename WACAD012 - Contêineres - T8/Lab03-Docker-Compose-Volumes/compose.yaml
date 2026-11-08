@@ -1,0 +1,28 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: compose_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_seguro_123
+      MYSQL_DATABASE: sistema_web
+      MYSQL_USER: dev_user
+      MYSQL_PASSWORD: senha_segura_123
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  admin:
+    image: phpmyadmin:latest
+    container_name: compose_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+volumes:
+  mysqldata:
+    driver: local
