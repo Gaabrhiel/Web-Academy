@@ -1,0 +1,18 @@
+
+# Ferramentas
+.tool-versions
+
+# Dependências
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
